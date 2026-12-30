@@ -18,10 +18,21 @@ One `llm_request` middleware rewrites the session header per subagent (`x-litell
 
 ## Configure
 
-Two constants at the top of `__init__.py`:
+Three sources, highest precedence first:
 
-- `HEADER` — the session header your proxy reads (default `x-litellm-session-id`).
-- `BASE_URL` and provider name — the route the plugin acts on (default `http://192.168.1.241:4000`, provider `litellm-local`). Requests on any other route pass through untouched.
+1. Hermes settings — `plugins.entries.subagent-affinity.settings.<key>`, editable with `hermes plugins config subagent-affinity`.
+2. `config.yaml` next to `__init__.py` — flat `key: value` lines, lists as `[a, b]` or one `- item` per line, `#` comments. Nested YAML is not parsed.
+3. Built-in defaults: the session header only. With no route configured the plugin stays idle and warns once at load.
+
+Keys (all optional):
+
+| key | type | meaning |
+| --- | --- | --- |
+| `base_url` | list or string | proxy address(es); a child matches when its `base_url` starts with one of them |
+| `providers` | list or string | provider name(s) that also match — either match is enough |
+| `header` | string | session header the proxy reads (default `x-litellm-session-id`) |
+
+The shipped `config.yaml` carries this machine's values as a worked example. Configuration is resolved once at plugin load — after editing it, reload with `hermes plugins disable subagent-affinity && hermes plugins enable subagent-affinity` (or a gateway restart).
 
 ## Verify
 

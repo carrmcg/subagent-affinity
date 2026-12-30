@@ -1,0 +1,24 @@
+# subagent-affinity configuration.
+#
+# Three sources, highest precedence first:
+#   1. Hermes settings: plugins.entries.subagent-affinity.settings.<key>
+#      (edit with: hermes plugins config subagent-affinity)
+#   2. This file, next to __init__.py
+#   3. Built-in defaults — header only; with no route configured the plugin
+#      stays idle and warns once at load.
+#
+# Supported shape here is deliberately flat: "key: value" lines, lists as
+# [a, b] or one "- item" per line, "#" comments. Nested YAML is not parsed.
+# Values are resolved once at plugin load — reload afterwards.
+
+# Proxy address(es) whose delegate children get their own session. A child
+# matches when its base_url starts with one of these.
+base_url:
+  - http://192.168.1.241:4000
+
+# Provider name(s) that also match the route (either match is enough).
+providers:
+  - litellm-local
+
+# Session header the proxy reads for router pinning.
+header: x-litellm-session-id

@@ -1,7 +1,23 @@
 name: subagent-affinity
-version: "1.0.0"
+version: "1.1.0"
 description: >-
   Give every delegate_task child its own LiteLLM session id so sibling
   subagents spread across router deployments instead of serializing on one pin.
 provides_middleware:
   - llm_request
+config_schema:
+  base_url:
+    type: list
+    required: false
+    default: []
+    description: "Proxy base URL(s) whose delegate children get their own session (prefix match)."
+  providers:
+    type: list
+    required: false
+    default: []
+    description: "Provider name(s) that also match the route (either match is enough)."
+  header:
+    type: str
+    required: false
+    default: "x-litellm-session-id"
+    description: "Session header the proxy reads for router pinning."
