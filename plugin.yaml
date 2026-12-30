@@ -1,0 +1,7 @@
+name: subagent-affinity
+version: "1.0.0"
+description: >-
+  Give every delegate_task child its own LiteLLM session id so sibling
+  subagents spread across router deployments instead of serializing on one pin.
+provides_middleware:
+  - llm_request
