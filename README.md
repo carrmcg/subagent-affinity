@@ -1,3 +1,5 @@
+![subagent-affinity banner](assets/banner.png)
+
 # subagent-affinity
 
 A small [Hermes Agent](https://hermes-agent.nousresearch.com) plugin that gives every background subagent its own session with your LiteLLM proxy, so parallel subagents spread across your GPU machines instead of queueing behind one.
