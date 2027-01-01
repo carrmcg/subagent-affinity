@@ -2,17 +2,20 @@
 
 # subagent-affinity
 
-A small [Hermes Agent](https://hermes-agent.nousresearch.com) plugin that gives every background subagent its own session with your LiteLLM proxy, so parallel subagents spread across your GPU machines instead of queueing behind one.
+A small [Hermes Agent](https://hermes-agent.nousresearch.com) plugin that gives subagents unique LiteLLM session IDs, so they spread across local machines instead of queueing on one.
 
 ## Why
 
-When Hermes delegates work to several subagents at once, every request used to carry the parent conversation's session id. LiteLLM reads that id and keeps a conversation on one backend — so all five subagents landed on the same machine and effectively ran one after another. A five-child batch on this machine took ~119 s that way; with each child on its own session, individual children finished in ~100–180 s and the proxy could use more than one machine.
+By default, when Hermes delegates work to several subagents at once the subagents share a single session ID (derived from the parent ID). With session affinity enabled in LiteLLM, requests from all subagents would be deployed to the same machine instead of being split across the available resources.
 
 ## What it does
 
-One `llm_request` middleware rewrites the session header per subagent (`x-litellm-session-id: sub-<child id>`), and only for children running on the configured LiteLLM route. The parent conversation keeps its own session id, so its caching and pinning stay untouched. If anything looks unexpected, the plugin abstains and the request goes out unchanged.
+One `llm_request` middleware rewrites the session header per subagent (`x-litellm-session-id: sub-<child id>`), and only for children running on the configured LiteLLM route. The parent conversation keeps its own session ID, so its caching and pinning stay untouched. If anything looks unexpected, the plugin abstains and the request goes out unchanged.
 
-## Install
+## Install - GUI
+Copy/paste the repo link into Hermes Market -> Install from Git (the "+" icon). 
+
+## Install - CLI
 
 1. Copy this folder into your Hermes plugins directory — `%LOCALAPPDATA%\hermes\plugins\subagent-affinity` on Windows, `~/.hermes/plugins/subagent-affinity` elsewhere.
 2. Enable it: `hermes plugins enable subagent-affinity`. The running gateway picks it up; no restart needed.
@@ -22,7 +25,7 @@ One `llm_request` middleware rewrites the session header per subagent (`x-litell
 
 Three sources, highest precedence first:
 
-1. Hermes settings — `plugins.entries.subagent-affinity.settings.<key>`, editable with `hermes plugins config subagent-affinity`.
+1. Hermes settings — `plugins.entries.subagent-affinity.settings.<key>`, editable with `hermes plugins config subagent-affinity` or via the GUI.
 2. `config.yaml` next to `__init__.py` — flat `key: value` lines, lists as `[a, b]` or one `- item` per line, `#` comments. Nested YAML is not parsed.
 3. Built-in defaults: the session header only. With no route configured the plugin stays idle and warns once at load.
 
@@ -38,7 +41,7 @@ The shipped `config.yaml` carries this machine's values as a worked example. Con
 
 ## Verify
 
-After enabling, dispatch a few subagents and watch your proxy's spend logs: each child should show its own `sub-…` session id, pinned to exactly one deployment, with children spread across more than one.
+After enabling, dispatch a few subagents and watch your proxy's spend logs: each child should show its own `sub-…` session ID.
 
 ## Tests
 
@@ -46,5 +49,5 @@ After enabling, dispatch a few subagents and watch your proxy's spend logs: each
 
 ## Notes
 
-- This is a stand-in for upstream PR [NousResearch/hermes-agent#176751](https://github.com/NousResearch/hermes-agent/pull/176751) (`subagent_cache_scope: own`). Once that merges, disable this plugin: `hermes plugins disable subagent-affinity`.
+- This gives similar functionality to the upstream PR [NousResearch/hermes-agent#176751](https://github.com/NousResearch/hermes-agent/pull/176751) (`subagent_cache_scope: own`). If that PR is merged, this plugin may be redundant. 
 - Files: `plugin.yaml` (manifest), `__init__.py` (the middleware), `test_split_children.py` (unit tests).
